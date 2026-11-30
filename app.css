@@ -770,3 +770,16 @@ button, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .toggle::after { transition: none; }
 }
+
+.pick-card {
+  background: var(--card);
+  margin-top: 10px;
+  padding: 14px;
+}
+.pick-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pick-handle { font-weight: 700; }
+.pick-pnl { margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.pick-profile { min-height: 36px; padding: 8px 12px; text-decoration: none; display: inline-flex; align-items: center; }
+.pick-buy { display: block; margin: 8px 0 4px; color: var(--text); text-decoration: none; }
+a.pick-buy { text-decoration: underline; text-underline-offset: 2px; }
+.toggle.is-disabled { opacity: 0.45; cursor: not-allowed; }

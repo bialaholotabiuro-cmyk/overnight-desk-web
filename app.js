@@ -824,6 +824,58 @@
   }
 
 
+
+  function copyPicksHtml(acc, values) {
+    const cp = acc.copy_picks || {};
+    const every = values.picks_every || cp.every || acc.copy_picks_schedule || 'off';
+    const time = values.picks_time || cp.time || '21:30';
+    const latest = cp.latest || [];
+    const lists = cp.lists || [];
+    const onCopy = (cp.copy_on || []).map((x) => x.handle);
+    const maxOn = cp.max_on_copy || 2;
+    const cards = latest.map((c) => {
+      const on = !!c.copy_on;
+      const lastBuy = c.last_buy_text || 'last buy: no data';
+      const lastUrl = c.last_buy_url;
+      const buyRow = lastUrl
+        ? `<a class="pick-buy" href="${esc(lastUrl)}" target="_blank" rel="noopener">${esc(lastBuy)}</a>`
+        : `<div class="pick-buy">${esc(lastBuy)}</div>`;
+      const atCap = !on && onCopy.length >= maxOn;
+      return `
+        <div class="card pick-card">
+          <div class="pick-top">
+            <div>
+              <div class="pick-handle">#${esc(c.rank)} ${esc(c.handle)}</div>
+              <div class="pick-pnl"><span class="green">7d ${esc(c.pnl_7d_text || '')}</span> · <span class="green">30d ${esc(c.pnl_30d_text || '')}</span></div>
+              <div class="small muted">${esc(c.trades || 0)} trades${c.last_trade_ago ? ' · last trade ' + esc(c.last_trade_ago) : ''}</div>
+            </div>
+            <a class="btn-ghost pick-profile" href="${esc(c.profile_url || '#')}" target="_blank" rel="noopener">Profile</a>
+          </div>
+          ${buyRow}
+          ${c.why ? `<div class="small muted">why: ${esc(c.why)}</div>` : ''}
+          <div class="toggle-row" style="margin-top:8px;">
+            <span>Copy on desk</span>
+            <button type="button" class="toggle${on ? ' on' : ''}${atCap ? ' is-disabled' : ''}" data-copy="${esc(c.handle)}" data-copy-on="${on ? '1' : '0'}" ${atCap ? 'disabled' : ''} aria-pressed="${on}" aria-label="Copy on desk ${esc(c.handle)}"></button>
+          </div>
+          ${atCap ? `<div class="small muted">max ${maxOn} traders on copy</div>` : ''}
+        </div>`;
+    }).join('');
+    const history = lists.slice(0).map((lst, i) => {
+      const when = fmtTime(lst.ts);
+      const names = (lst.rows || []).map((r) => `#${r.rank} ${r.handle}`).join(' · ') || 'brak';
+      return `<div class="row-item"><div class="row-main"><div class="row-title">${i === 0 ? 'Dzisiejsza lista' : 'Lista'} · ${esc(when)}</div><div class="row-sub">${esc(names)}</div></div></div>`;
+    }).join('') || '<div class="row-item"><span class="muted">Brak list — desk policzy je gdy harmonogram będzie włączony (po STEP 15).</span></div>';
+    return `
+      <div class="sec-head" style="margin-top:16px;"><h2 class="sec-title">Copy picks</h2>
+        <div class="small muted">Harmonogram: ${esc(every)}${every !== 'off' ? ' · pierwsze ' + esc(time) : ' · wyłączony aż przejdzie STEP 15'}</div>
+      </div>
+      ${cards || '<div class="card"><div class="muted">Dziś jeszcze nie ma listy.</div></div>'}
+      <div class="list-card" style="margin-top:12px;">
+        <div class="row-item"><div class="row-main"><div class="row-title">Ostatnie 7 list</div><div class="row-sub">najnowsza na górze</div></div></div>
+        ${history}
+      </div>`;
+  }
+
   async function renderAccount() {
     if (!state.data.account) {
       try { state.data.account = await fetchJson('account.json'); } catch {}
@@ -976,9 +1028,6 @@
           <span class="muted">↗</span>
         </div>
         <div class="row-item">
-          <div class="row-main"><div class="row-title">Copy picks</div><div class="row-sub">Harmonogram: ${esc(values.picks_every || acc.copy_picks_schedule || 'off')}</div></div>
-        </div>
-        <div class="row-item">
           <div class="row-main"><div class="row-title">${esc(acc.vault_status || 'Vault: files · not on phone')}</div><div class="row-sub">Notatki desku w komputerze bota (Obsidian) · Desk/Live.md</div></div>
         </div>
         <div class="row-item">
@@ -989,6 +1038,8 @@
           <span class="muted">›</span>
         </div>
       </div>
+
+      ${copyPicksHtml(acc, values)}
 
       <div class="card settings-group" id="settings-special" style="margin-top:12px;">
         <div class="settings-group-head">
@@ -1025,6 +1076,15 @@
       const y = window.scrollY;
       renderAccount().then(() => window.scrollTo(0, y));
     };
+
+    $('main').querySelectorAll('[data-copy]').forEach((el) => {
+      el.onclick = () => {
+        if (el.disabled) return;
+        const handle = el.dataset.copy;
+        const on = el.dataset.copyOn === '1';
+        openTelegramCommand(on ? ('copy off ' + handle) : ('copy on ' + handle));
+      };
+    });
 
     $('main').querySelectorAll('[data-key]').forEach((el) => {
       const key = el.dataset.key;
