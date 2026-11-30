@@ -347,8 +347,8 @@
         detail = `
           <div class="small">Guarding (${openN})</div>
           <div class="sub-pills" style="margin-top:2px;">
-            <span class="pill pill-red">stop -25%</span>
-            <span class="pill pill-green">trail 40%</span>
+            <span class="pill pill-red">stop -${esc(b.latest?.stop_pct ?? 25)}%</span>
+            <span class="pill pill-green">trail ${esc(b.latest?.trail_pct ?? 40)}%</span>
           </div>
         `;
       }
