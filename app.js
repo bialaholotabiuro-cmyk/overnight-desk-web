@@ -227,14 +227,18 @@
   }
 
   function marketPillHtml(regime) {
-    if (!regime) return '<span class="pill pill-grey">Quiet</span>';
-    const mode = String(regime.mode || '').toLowerCase();
-    if (mode === 'red' || (regime.sol_h1 != null && Number(regime.sol_h1) <= -4.0)) {
-      const chg = regime.sol_h1 != null ? `${Number(regime.sol_h1).toFixed(1)}%` : '-4.6%';
-      return `<span class="pill pill-red">Red mode · SOL ${esc(chg)} 1h</span>`;
+    if (!regime || !regime.mode) return '<span class="pill pill-grey">Market</span>';
+    const mode = String(regime.mode).toLowerCase();
+    const leg = (key, label) => (regime[key] != null && isFinite(Number(regime[key])))
+      ? `${label} ${Number(regime[key]).toFixed(1)}%` : null;
+    if (mode === 'red') {
+      const bits = [leg('sol_h1', 'SOL'), leg('btc_h1', 'BTC'), leg('sol_h4', 'SOL 4h'), leg('btc_h4', 'BTC 4h')].filter(Boolean);
+      const shown = bits[0] ? bits[0] + (bits[0].includes('4h') ? '' : ' 1h') : 'no new buys';
+      return `<span class="pill pill-red">Red mode · ${esc(shown)}</span>`;
     }
+    if (mode === 'quiet') return '<span class="pill pill-grey">Quiet</span>';
     if (mode === 'green') return '<span class="pill pill-green">Green market</span>';
-    return '<span class="pill pill-grey">Quiet</span>';
+    return '<span class="pill pill-grey">Market</span>';
   }
 
   function renderSkeleton() {
@@ -587,8 +591,8 @@
     }
     const layers = data.layers || [];
     const sc = data.score;
-    const socialRow = sc && sc.social
-      ? `Social +${sc.social_pts ?? 0} · smart/15m aktywne`
+    const socialRow = sc && sc.social != null && sc.social !== 'off'
+      ? `Social +${sc.social_pts ?? 0} · ${Math.round(sc.social * 100)}% · plan ${sc.social_plan || '?'}`
       : 'Social: off';
 
     $('main').innerHTML = `
