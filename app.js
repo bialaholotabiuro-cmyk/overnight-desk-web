@@ -1020,7 +1020,7 @@
 
       <div class="list-card" style="margin-top:12px;">
         <a class="row-item" href="${esc(acc.profile_url || '#')}" target="_blank" rel="noopener">
-          <div class="row-main"><div class="row-title">Twój profil FOMO</div><div class="row-sub">@${esc(acc.fomo_handle || 'LoseMadter')}</div></div>
+          <div class="row-main"><div class="row-title">Twój profil FOMO</div><div class="row-sub">@${esc(acc.fomo_handle || 'BasicHugeCanid')}</div></div>
           <span class="muted">↗</span>
         </a>
         <div class="row-item" id="invite-friend-row" style="cursor:pointer;">
