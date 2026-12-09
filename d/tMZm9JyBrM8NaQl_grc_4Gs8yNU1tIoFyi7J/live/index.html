@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<title>Desk LIVE · PAPER</title>
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<header id="top">
+  <div class="row1">
+    <span class="paper" title="Symulacja – bez prawdziwych pieniędzy, bez kluczy, bez zleceń">PAPER</span>
+    <span id="symname" class="symname">BTCUSDT</span>
+    <span id="price" class="price">—</span>
+    <span id="chg" class="chg">—</span>
+    <span id="conn" class="conn bad" title="Połączenie z Bybit">● brak</span>
+  </div>
+  <div class="row2">
+    <span id="fund" class="dim"></span>
+    <span id="bias" class="bias neutral">—</span>
+  </div>
+  <nav id="chips" class="chips" aria-label="Symbol"></nav>
+</header>
+
+<div id="desk-alert" class="alert hidden"></div>
+
+<main>
+  <section class="chartcard">
+    <div class="toolbar">
+      <div id="tfs" class="tabs"></div>
+      <div id="ovl" class="tabs ovl">
+        <button data-o="vwap" class="on c-vwap">VWAP</button>
+        <button data-o="ema9" class="on c-e9">EMA9</button>
+        <button data-o="ema20" class="on c-e20">EMA20</button>
+        <button data-o="ema50" class="on c-e50">EMA50</button>
+        <button data-o="sr" class="on">S/R</button>
+        <button data-o="pat" class="on">Formacje</button>
+      </div>
+    </div>
+    <div id="chart"></div>
+    <div id="legend" class="legend"></div>
+    <div class="volshare">
+      <div class="vs"><span class="dim">Kupujący / sprzedający (taker) 1 min</span><div class="bar"><i id="vb1"></i></div><span id="vt1" class="vt"></span></div>
+      <div class="vs"><span class="dim">Kupujący / sprzedający (taker) 5 min</span><div class="bar"><i id="vb5"></i></div><span id="vt5" class="vt"></span></div>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card" id="comm">
+      <h2>Komentarz 1m <small class="dim">reguły, nie sygnał</small></h2>
+      <div id="now" class="now">Ładowanie…</div>
+      <div id="feed" class="feed"></div>
+    </section>
+
+    <section class="card" id="desk">
+      <h2>Desk <span class="paper sm">PAPER</span> <span id="pub" class="pub">dane: —</span>
+      <span id="hb" class="hb">—</span></h2>
+      <div id="acct" class="kv"></div>
+      <h3>Strategie</h3>
+      <div id="strats"></div>
+      <h3>Dzienny stop</h3>
+      <div id="dstop"></div>
+      <h3>Otwarte pozycje</h3>
+      <div id="pos" class="list"></div>
+      <h3>Ostatnie transakcje</h3>
+      <div id="trades" class="list"></div>
+      <h3>Zdarzenia desku</h3>
+      <div id="devents" class="list small"></div>
+    </section>
+  </aside>
+</main>
+<footer>Tylko odczyt · dane: Bybit (publiczne) + plik PAPER desku · brak kluczy, brak przycisków handlowych · <span id="foot"></span></footer>
+<script src="vendor/lw.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
